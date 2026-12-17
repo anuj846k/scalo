@@ -57,8 +57,8 @@ export default function ForgotPasswordForm() {
 
       {sent ? (
         <p className="text-sm text-ink/80">
-          If an account exists for that email, a reset link is on its way.
-          Check your inbox.
+          If an account exists for that email, a reset link is on its way. Check
+          your inbox.
         </p>
       ) : (
         <form
