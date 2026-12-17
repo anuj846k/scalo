@@ -1,11 +1,11 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { db } from '@/db/drizzle';
 import {
   connectorConfigs,
   feedbackEmbeddings,
   feedbackItems,
 } from '@/db/schema';
-import { generateEmbeddings } from '@/lib/ai/embed';
+import { EMBEDDING_BATCH_SIZE, generateEmbeddings } from '@/lib/ai/embed';
 import {
   buildGooglePlayMetadata,
   createGooglePlayReviewsTask,
@@ -65,7 +65,7 @@ export const syncGooglePlay = inngest.createFunction(
       getGooglePlayReviews(taskId),
     );
 
-    const newItems = await step.run('upsert-reviews', async () => {
+    await step.run('upsert-reviews', async () => {
       const reviews = new Map(
         items.flatMap((item) => {
           const { sourceItemId, ...review } = normalizeGooglePlayReview(item);
@@ -74,7 +74,7 @@ export const syncGooglePlay = inngest.createFunction(
           return [[sourceItemId, { ...review, metadataJson }] as const];
         }),
       );
-      if (reviews.size === 0) return [];
+      if (reviews.size === 0) return;
 
       const existing = await db
         .select({
@@ -100,29 +100,45 @@ export const syncGooglePlay = inngest.createFunction(
         reviews.delete(row.sourceItemId!);
       }
 
-      if (reviews.size === 0) return [];
-      return db
-        .insert(feedbackItems)
-        .values(
-          [...reviews].map(([sourceItemId, review]) => ({
-            ...review,
-            id: crypto.randomUUID(),
-            organizationId: config.organizationId,
-            connectorConfigId: config.id,
-            source: 'google_play',
-            sourceItemId,
-          })),
-        )
-        .returning({ id: feedbackItems.id, text: feedbackItems.text });
+      if (reviews.size === 0) return;
+      await db.insert(feedbackItems).values(
+        [...reviews].map(([sourceItemId, review]) => ({
+          ...review,
+          id: crypto.randomUUID(),
+          organizationId: config.organizationId,
+          connectorConfigId: config.id,
+          source: 'google_play',
+          sourceItemId,
+        })),
+      );
     });
 
-    if (newItems.length > 0) {
-      await step.run('embed-reviews', async () => {
+    // Includes reviews that an earlier failed sync saved without embeddings.
+    const pendingItems = await step.run('find-reviews-to-embed', () =>
+      db
+        .select({ id: feedbackItems.id, text: feedbackItems.text })
+        .from(feedbackItems)
+        .leftJoin(
+          feedbackEmbeddings,
+          eq(feedbackEmbeddings.feedbackItemId, feedbackItems.id),
+        )
+        .where(
+          and(
+            eq(feedbackItems.connectorConfigId, config.id),
+            isNull(feedbackEmbeddings.id),
+          ),
+        ),
+    );
+
+    // One step per batch, so a retry does not repeat completed batches.
+    for (let i = 0; i < pendingItems.length; i += EMBEDDING_BATCH_SIZE) {
+      const batch = pendingItems.slice(i, i + EMBEDDING_BATCH_SIZE);
+      await step.run(`embed-reviews-${i}`, async () => {
         const embeddings = await generateEmbeddings(
-          newItems.map((item) => item.text),
+          batch.map((item) => item.text),
         );
         await db.insert(feedbackEmbeddings).values(
-          newItems.map((item, idx) => ({
+          batch.map((item, idx) => ({
             id: crypto.randomUUID(),
             feedbackItemId: item.id,
             embedding: embeddings[idx],

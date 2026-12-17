@@ -3,6 +3,9 @@ import { embed, embedMany } from 'ai';
 
 const embeddingModel = google.embedding('gemini-embedding-001');
 
+// The Gemini API rejects a batch of more than 100 texts.
+export const EMBEDDING_BATCH_SIZE = 100;
+
 export async function generateEmbedding(text: string): Promise<number[]> {
   const { embedding } = await embed({
     model: embeddingModel,
@@ -17,14 +20,20 @@ export async function generateEmbedding(text: string): Promise<number[]> {
 }
 
 export async function generateEmbeddings(texts: string[]): Promise<number[][]> {
-  const { embeddings } = await embedMany({
-    model: embeddingModel,
-    values: texts,
-    providerOptions: {
-      google: {
-        outputDimensionality: 768,
-      } satisfies GoogleEmbeddingModelOptions,
-    },
-  });
-  return embeddings;
+  const results: number[][] = [];
+
+  for (let i = 0; i < texts.length; i += EMBEDDING_BATCH_SIZE) {
+    const { embeddings } = await embedMany({
+      model: embeddingModel,
+      values: texts.slice(i, i + EMBEDDING_BATCH_SIZE),
+      providerOptions: {
+        google: {
+          outputDimensionality: 768,
+        } satisfies GoogleEmbeddingModelOptions,
+      },
+    });
+    results.push(...embeddings);
+  }
+
+  return results;
 }
