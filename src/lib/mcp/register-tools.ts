@@ -64,7 +64,14 @@ export function registerScaloTools(
         ratingMax: z.number().min(1).max(5).optional(),
         placeId: z.string().optional(),
         source: z
-          .enum(['google_reviews', 'trustpilot', 'csv', 'community', 'web'])
+          .enum([
+            'google_reviews',
+            'trustpilot',
+            'google_play',
+            'csv',
+            'community',
+            'web',
+          ])
           .optional(),
         page: z.number().int().min(1).default(1),
       },

@@ -18,6 +18,9 @@ function labelForSource(source: unknown, url: string): string {
     }
   })();
 
+  if (source === 'google_play' || host === 'play.google.com') {
+    return 'Google Play';
+  }
   if (source === 'google_reviews' || host.includes('google.')) {
     return 'Google';
   }

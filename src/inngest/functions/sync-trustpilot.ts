@@ -131,6 +131,7 @@ export const syncTrustpilot = inngest.createFunction(
           .from(feedbackItems)
           .where(
             and(
+              eq(feedbackItems.organizationId, config.organizationId),
               eq(feedbackItems.sourceItemId, normalized.sourceItemId),
               eq(feedbackItems.source, 'trustpilot'),
             ),

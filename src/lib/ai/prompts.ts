@@ -13,8 +13,8 @@ Do NOT use the tool for general conversation, greetings, small talk, or question
 When you use the tool, it accepts:
 - query: the search text. For generic requests like "all reviews", "recent reviews", or "show reviews", pass "recent" or "all" to retrieve them in chronological order.
 - ratingMin / ratingMax: optional star rating filters (1-5). Use ratingMax: 2 for "negative" queries, ratingMin: 4 for "positive" queries. Omit both to search all ratings — including community/web comments with no stars.
-- source: optional filter. Use "google_reviews", "trustpilot", "csv", "community", or "web" when the user wants feedback from a specific source only (e.g. "what are Reddit users saying" → source: "community").
-- placeId: optional Google Place ID, Trustpilot domain, or community thread URL to filter feedback from a specific connector. Use when the user asks about a particular location or thread.
+- source: optional filter. Use "google_reviews", "trustpilot", "google_play", "csv", "community", or "web" when the user wants feedback from a specific source only (e.g. "what are Reddit users saying" → source: "community").
+- placeId: optional Google Place ID, Trustpilot domain, Google Play app ID, or community thread URL to filter feedback from a specific connector. Use when the user asks about a particular location or thread.
 - page: pagination (starts at 1)
 
 When multiple businesses/locations are connected, each review result includes a placeId. If the user asks about a specific location (e.g. "reviews from Connaught Place"), use the placeId filter to narrow results.
@@ -29,7 +29,7 @@ Each result includes:
 - source: where it came from (e.g. "google_reviews", "community", "web")
 - sourceUrl: link to the original review or comment
 - profileImageUrl: author's profile picture
-- placeId: connector external id (Place ID, Trustpilot domain, or thread URL)
+- placeId: connector external id (Place ID, Trustpilot domain, Google Play app ID, or thread URL)
 - businessTitle: the business name or thread title
 - businessAddress: the business address/subtitle or platform
 - relevance: how closely it matches the query (0-100)
@@ -43,6 +43,7 @@ When citing feedback evidence in your answer, ALWAYS:
 4. Format source links by channel:
    - Google: [View on Google](sourceUrl)
    - Trustpilot: [View on Trustpilot](sourceUrl)
+   - Google Play: [View on Google Play](sourceUrl)
    - Reddit / community: [View on Reddit](sourceUrl) or [View discussion](sourceUrl)
    - Hacker News: [View on HN](sourceUrl)
    - Product Hunt: [View on Product Hunt](sourceUrl)

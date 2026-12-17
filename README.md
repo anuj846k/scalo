@@ -105,8 +105,9 @@ npx inngest-cli@latest dev
 - CSV Upload: upload a CSV, map columns, and confirm feedback appears in the dashboard/chat.
 - Google Reviews: paste a Google Maps URL or Place ID.
 - Trustpilot: paste a Trustpilot profile URL or domain.
+- Google Play: paste a Google Play app URL or app ID.
 
-7. Watch the Inngest dev server for connector job progress. Google Reviews and Trustpilot jobs create DataForSEO tasks, wait for pingback, save new feedback rows, then generate embeddings.
+7. Watch the Inngest dev server for connector job progress. Google Reviews, Trustpilot, and Google Play jobs create DataForSEO tasks, wait for pingback, save new feedback rows, then generate embeddings.
 
 8. Open `/dashboard/chat` and ask questions such as:
 
@@ -127,6 +128,7 @@ These defaults keep DataForSEO usage small while the product is being tested:
 | Google Reviews incremental sync | Fetches up to 20 reviews                      |
 | Trustpilot initial sync         | Fetches up to 20 reviews                      |
 | Trustpilot incremental sync     | Fetches up to 20 reviews                      |
+| Google Play sync                | Fetches up to 150 US/English reviews          |
 | Chat/retrieval results          | Returns 5 feedback items per page/tool call   |
 | Chat history API                | Returns 20 chats by default, capped at 50     |
 | CSV preview                     | Shows the first 10 rows before upload mapping |

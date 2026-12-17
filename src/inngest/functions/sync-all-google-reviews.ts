@@ -1,7 +1,13 @@
 import { inngest } from '../client';
 import { db } from '@/db/drizzle';
 import { connectorConfigs } from '@/db/schema';
-import { eq, and, or } from 'drizzle-orm';
+import { eq, and, inArray } from 'drizzle-orm';
+
+const SYNC_EVENTS: Record<string, string> = {
+  google_reviews: 'google-reviews.sync',
+  trustpilot: 'trustpilot.sync',
+  google_play: 'google-play.sync',
+};
 
 export const syncAllGoogleReviews = inngest.createFunction(
   {
@@ -16,10 +22,7 @@ export const syncAllGoogleReviews = inngest.createFunction(
         .from(connectorConfigs)
         .where(
           and(
-            or(
-              eq(connectorConfigs.connectorType, 'google_reviews'),
-              eq(connectorConfigs.connectorType, 'trustpilot'),
-            ),
+            inArray(connectorConfigs.connectorType, Object.keys(SYNC_EVENTS)),
             eq(connectorConfigs.status, 'active'),
           ),
         );
@@ -30,10 +33,7 @@ export const syncAllGoogleReviews = inngest.createFunction(
     await step.sendEvent(
       'fan-out-sync-events',
       configs.map((config) => ({
-        name:
-          config.connectorType === 'trustpilot'
-            ? ('trustpilot.sync' as const)
-            : ('google-reviews.sync' as const),
+        name: SYNC_EVENTS[config.connectorType],
         data: { configId: config.id },
       })),
     );

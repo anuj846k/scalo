@@ -116,10 +116,7 @@ export interface DataForSEOClient {
   }>;
 }
 
-export function createDataForSEOClient(
-  login?: string,
-  password?: string,
-): DataForSEOClient {
+export function createDataForSEORequest(login?: string, password?: string) {
   const apiLogin = login ?? process.env.DATAFORSEO_LOGIN;
   const apiPassword = password ?? process.env.DATAFORSEO_PASSWORD;
 
@@ -137,7 +134,10 @@ export function createDataForSEOClient(
     'Content-Type': 'application/json',
   };
 
-  async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  return async function request<T>(
+    path: string,
+    options?: RequestInit,
+  ): Promise<T> {
     const res = await fetch(`${baseUrl}${path}`, { headers, ...options });
     if (!res.ok) {
       throw new Error(
@@ -145,7 +145,14 @@ export function createDataForSEOClient(
       );
     }
     return res.json();
-  }
+  };
+}
+
+export function createDataForSEOClient(
+  login?: string,
+  password?: string,
+): DataForSEOClient {
+  const request = createDataForSEORequest(login, password);
 
   return {
     async taskPost({

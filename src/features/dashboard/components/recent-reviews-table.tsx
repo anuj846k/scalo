@@ -28,6 +28,8 @@ function sourceLabel(source: string): string {
       return 'Google';
     case 'trustpilot':
       return 'Trustpilot';
+    case 'google_play':
+      return 'Google Play';
     case 'csv':
       return 'CSV';
     default:
@@ -40,6 +42,7 @@ function sourceVariant(source: string): 'default' | 'secondary' | 'outline' {
     case 'google_reviews':
       return 'default';
     case 'trustpilot':
+    case 'google_play':
       return 'secondary';
     case 'csv':
       return 'outline';

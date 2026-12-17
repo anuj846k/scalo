@@ -13,7 +13,7 @@ export function createSearchFeedbackTool(organizationId: string) {
       'Results are paginated — page 1 returns the first 5 most relevant items. If you need more, ' +
       'call again with page: 2, 3, etc. Use hasMore to know if more pages exist. ' +
       'Optionally filter by ratingMin/ratingMax (1-5) to narrow by sentiment. ' +
-      'Optionally filter by source ("google_reviews", "trustpilot", "csv", "community", "web") when the user asks about feedback from a specific channel. ' +
+      'Optionally filter by source ("google_reviews", "trustpilot", "google_play", "csv", "community", "web") when the user asks about feedback from a specific channel. ' +
       'When multiple businesses/locations are connected, each result includes placeId to identify the source. ' +
       'Use the placeId filter to search reviews from a specific business only. ' +
       'Omit ratingMin/ratingMax to include community/web comments that have no star rating.',
@@ -49,7 +49,7 @@ export function createSearchFeedbackTool(organizationId: string) {
         .string()
         .optional()
         .describe(
-          'Filter by feedback source. Use "google_reviews", "trustpilot", "csv", "community" (Reddit/HN/Product Hunt), or "web" (best-effort discussion imports). Omit to search all sources.',
+          'Filter by feedback source. Use "google_reviews", "trustpilot", "google_play" (Google Play app reviews), "csv", "community" (Reddit/HN/Product Hunt), or "web" (best-effort discussion imports). Omit to search all sources.',
         ),
       page: z
         .number()
